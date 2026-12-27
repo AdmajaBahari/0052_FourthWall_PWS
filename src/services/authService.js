@@ -94,4 +94,28 @@ async function login(payload = {}) {
   };
 }
 
-module.exports = { register, login };
+async function refresh(payload = {}) {
+  const { refreshToken } = payload;
+
+  if (!refreshToken) {
+    throw httpError(400, 'Refresh token wajib diisi');
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+  } catch (err) {
+    throw httpError(401, 'Refresh token tidak valid atau kedaluwarsa');
+  }
+
+  const user = await userRepository.findById(decoded.id);
+  if (!user) {
+    throw httpError(401, 'User tidak ditemukan');
+  }
+
+  return {
+    accessToken: buatAccessToken(user),
+  };
+}
+
+module.exports = { register, login, refresh };
