@@ -1,0 +1,15 @@
+const authService = require('../services/authService');
+
+async function register(req, res) {
+  try {
+    const user = await authService.register(req.body);
+    return res.status(201).json(user);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+module.exports = { register };
