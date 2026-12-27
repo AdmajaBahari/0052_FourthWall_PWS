@@ -9,7 +9,8 @@ Project Akhir mata kuliah Pengembangan Web Service 2026, Teknologi Informasi UMY
 Backend ini dikembangkan dari backend project Pengembangan Aplikasi Mobile milik saya sendiri (https://github.com/AdmajaBahari/0052_API_FourthWall).
 
 ## Rencana Teknologi
-Node.js, Express, PostgreSQL (Supabase), Sequelize, JWT, bcrypt, Swagger, Vercel.
+## Rencana Teknologi
+Node.js, Express, MySQL, Sequelize, JWT, bcrypt, Swagger, Vercel.
 
 ## Status Fitur
 | Fitur | Status |
