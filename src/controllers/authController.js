@@ -12,4 +12,16 @@ async function register(req, res) {
   }
 }
 
-module.exports = { register };
+async function login(req, res) {
+  try {
+    const result = await authService.login(req.body);
+    return res.json(result);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+module.exports = { register, login };

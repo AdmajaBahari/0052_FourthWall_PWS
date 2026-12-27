@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepository');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,6 +12,22 @@ function httpError(status, message) {
   const err = new Error(message);
   err.status = status;
   return err;
+}
+
+function buatAccessToken(user) {
+  return jwt.sign(
+    { id: user.id, role: user.role },
+    process.env.JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_ACCESS_EXPIRES || '15m' }
+  );
+}
+
+function buatRefreshToken(user) {
+  return jwt.sign(
+    { id: user.id },
+    process.env.JWT_REFRESH_SECRET,
+    { expiresIn: process.env.JWT_REFRESH_EXPIRES || '7d' }
+  );
 }
 
 async function register(payload = {}) {
@@ -47,4 +64,34 @@ async function register(payload = {}) {
   };
 }
 
-module.exports = { register };
+async function login(payload = {}) {
+  const email = teks(payload.email);
+  const password = typeof payload.password === 'string' ? payload.password : '';
+
+  if (!email || !password) {
+    throw httpError(400, 'Email dan password wajib diisi');
+  }
+
+  const user = await userRepository.findByEmail(email);
+  if (!user) {
+    throw httpError(401, 'Email atau password salah');
+  }
+
+  const cocok = await bcrypt.compare(password, user.password_hash);
+  if (!cocok) {
+    throw httpError(401, 'Email atau password salah');
+  }
+
+  return {
+    accessToken: buatAccessToken(user),
+    refreshToken: buatRefreshToken(user),
+    user: {
+      id: user.id,
+      nama: user.nama,
+      email: user.email,
+      role: user.role,
+    },
+  };
+}
+
+module.exports = { register, login };
