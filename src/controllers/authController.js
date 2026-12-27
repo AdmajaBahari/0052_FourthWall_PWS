@@ -1,74 +1,56 @@
 const authService = require('../services/authService');
 
-async function register(req, res) {
+async function register(req, res, next) {
   try {
     const user = await authService.register(req.body);
     return res.status(201).json(user);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
-async function login(req, res) {
+async function login(req, res, next) {
   try {
     const result = await authService.login(req.body);
     return res.json(result);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
-async function refresh(req, res) {
+async function refresh(req, res, next) {
   try {
     const result = await authService.refresh(req.body);
     return res.json(result);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
-async function profile(req, res) {
+async function profile(req, res, next) {
   try {
     const user = await authService.profile(req.user.id);
     return res.json(user);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
-async function updateProfile(req, res) {
+async function updateProfile(req, res, next) {
   try {
     const user = await authService.updateProfile(req.user.id, req.body);
     return res.json(user);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
-async function updatePassword(req, res) {
+async function updatePassword(req, res, next) {
   try {
     const result = await authService.updatePassword(req.user.id, req.body);
     return res.json(result);
   } catch (err) {
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message });
-    }
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    return next(err);
   }
 }
 
