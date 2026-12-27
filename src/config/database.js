@@ -9,6 +9,9 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
     dialect: 'mysql',
+    dialectOptions: {
+      allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY === 'true',
+    },
     logging: false,
     define: {
       freezeTableName: true,
