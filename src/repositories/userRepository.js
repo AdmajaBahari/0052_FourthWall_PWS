@@ -12,4 +12,8 @@ async function createUser({ nama, email, password_hash }) {
   return User.create({ nama, email, password_hash });
 }
 
-module.exports = { findByEmail, findById, createUser };
+async function updateUser(user, data) {
+  return user.update(data);
+}
+
+module.exports = { findByEmail, findById, createUser, updateUser };

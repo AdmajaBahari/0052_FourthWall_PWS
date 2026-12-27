@@ -48,4 +48,28 @@ async function profile(req, res) {
   }
 }
 
-module.exports = { register, login, refresh, profile };
+async function updateProfile(req, res) {
+  try {
+    const user = await authService.updateProfile(req.user.id, req.body);
+    return res.json(user);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+async function updatePassword(req, res) {
+  try {
+    const result = await authService.updatePassword(req.user.id, req.body);
+    return res.json(result);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+module.exports = { register, login, refresh, profile, updateProfile, updatePassword };

@@ -132,4 +132,56 @@ async function profile(userId) {
   };
 }
 
-module.exports = { register, login, refresh, profile };
+async function updateProfile(userId, payload = {}) {
+  const nama = teks(payload?.nama);
+  if (nama.length < 3 || nama.length > 100) {
+    throw httpError(400, 'Nama pengguna harus 3 sampai 100 karakter');
+  }
+
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    throw httpError(404, 'User tidak ditemukan');
+  }
+
+  await userRepository.updateUser(user, { nama });
+  return {
+    id: user.id,
+    nama: user.nama,
+    email: user.email,
+    role: user.role,
+  };
+}
+
+async function updatePassword(userId, payload = {}) {
+  const passwordLama = typeof payload?.passwordLama === 'string' ? payload.passwordLama : '';
+  const passwordBaru = typeof payload?.passwordBaru === 'string' ? payload.passwordBaru : '';
+  const konfirmasiPassword =
+    typeof payload?.konfirmasiPassword === 'string' ? payload.konfirmasiPassword : '';
+
+  if (!passwordLama || !passwordBaru || !konfirmasiPassword) {
+    throw httpError(400, 'Semua kolom password wajib diisi');
+  }
+  if (passwordBaru.length < 8) {
+    throw httpError(400, 'Password baru minimal 8 karakter');
+  }
+  if (passwordBaru !== konfirmasiPassword) {
+    throw httpError(400, 'Konfirmasi password baru tidak sama');
+  }
+
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    throw httpError(404, 'User tidak ditemukan');
+  }
+
+  const cocok = await bcrypt.compare(passwordLama, user.password_hash);
+  if (!cocok) {
+    throw httpError(400, 'Password lama salah');
+  }
+
+  const password_hash = await bcrypt.hash(passwordBaru, 10);
+  await userRepository.updateUser(user, { password_hash });
+
+  return { message: 'Password berhasil diperbarui' };
+}
+
+module.exports = { register, login, refresh, profile, updateProfile, updatePassword };
