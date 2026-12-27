@@ -36,4 +36,16 @@ async function refresh(req, res) {
   }
 }
 
-module.exports = { register, login, refresh };
+async function profile(req, res) {
+  try {
+    const user = await authService.profile(req.user.id);
+    return res.json(user);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+module.exports = { register, login, refresh, profile };

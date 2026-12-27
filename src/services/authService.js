@@ -118,4 +118,18 @@ async function refresh(payload = {}) {
   };
 }
 
-module.exports = { register, login, refresh };
+async function profile(userId) {
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    throw httpError(404, 'User tidak ditemukan');
+  }
+
+  return {
+    id: user.id,
+    nama: user.nama,
+    email: user.email,
+    role: user.role,
+  };
+}
+
+module.exports = { register, login, refresh, profile };
