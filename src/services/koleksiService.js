@@ -1,4 +1,5 @@
 const koleksiRepository = require('../repositories/koleksiRepository');
+const manhwaRepository = require('../repositories/manhwaRepository');
 
 function teks(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -125,4 +126,48 @@ async function remove(userId, rawId) {
   return { message: 'Koleksi berhasil dihapus' };
 }
 
-module.exports = { list, detail, create, update, remove };
+async function addManhwa(userId, rawId, payload = {}) {
+  const id = parsePositiveId(rawId);
+  if (!id) {
+    throw httpError(404, 'Koleksi tidak ditemukan');
+  }
+
+  const koleksi = await koleksiRepository.findByIdAndUser(id, userId);
+  if (!koleksi) {
+    throw httpError(404, 'Koleksi tidak ditemukan');
+  }
+
+  const manhwaId = Number(payload?.manhwaId);
+  if (!Number.isInteger(manhwaId) || manhwaId < 1 || !(await manhwaRepository.findById(manhwaId))) {
+    throw httpError(400, 'Manhwa tidak ditemukan');
+  }
+
+  await koleksiRepository.addManhwa(koleksi.id, manhwaId);
+  return { message: 'Manhwa ditambahkan ke koleksi' };
+}
+
+async function removeManhwa(userId, rawId, rawManhwaId) {
+  const id = parsePositiveId(rawId);
+  if (!id) {
+    throw httpError(404, 'Koleksi tidak ditemukan');
+  }
+
+  const koleksi = await koleksiRepository.findByIdAndUser(id, userId);
+  if (!koleksi) {
+    throw httpError(404, 'Koleksi tidak ditemukan');
+  }
+
+  const manhwaId = parsePositiveId(rawManhwaId);
+  if (!manhwaId) {
+    throw httpError(404, 'Manhwa tidak ada di koleksi ini');
+  }
+
+  const deleted = await koleksiRepository.removeManhwa(koleksi.id, manhwaId);
+  if (!deleted) {
+    throw httpError(404, 'Manhwa tidak ada di koleksi ini');
+  }
+
+  return { message: 'Manhwa dikeluarkan dari koleksi' };
+}
+
+module.exports = { list, detail, create, update, remove, addManhwa, removeManhwa };

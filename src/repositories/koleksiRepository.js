@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Koleksi, Manhwa, Genre } = require('../models');
+const { Koleksi, KoleksiManhwa, Manhwa, Genre } = require('../models');
 
 const INCLUDE_RINGKAS = [
   {
@@ -62,6 +62,18 @@ async function remove(koleksi) {
   return koleksi.destroy();
 }
 
+async function addManhwa(koleksiId, manhwaId) {
+  return KoleksiManhwa.findOrCreate({
+    where: { koleksi_id: koleksiId, manhwa_id: manhwaId },
+  });
+}
+
+async function removeManhwa(koleksiId, manhwaId) {
+  return KoleksiManhwa.destroy({
+    where: { koleksi_id: koleksiId, manhwa_id: manhwaId },
+  });
+}
+
 module.exports = {
   findAll,
   findByIdAndUserWithManhwa,
@@ -70,4 +82,6 @@ module.exports = {
   create,
   update,
   remove,
+  addManhwa,
+  removeManhwa,
 };

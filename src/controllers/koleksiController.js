@@ -45,4 +45,22 @@ async function remove(req, res, next) {
   }
 }
 
-module.exports = { list, detail, create, update, remove };
+async function addManhwa(req, res, next) {
+  try {
+    const result = await koleksiService.addManhwa(req.user.id, req.params.id, req.body);
+    return res.status(201).json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function removeManhwa(req, res, next) {
+  try {
+    const result = await koleksiService.removeManhwa(req.user.id, req.params.id, req.params.manhwaId);
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { list, detail, create, update, remove, addManhwa, removeManhwa };

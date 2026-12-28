@@ -1,5 +1,13 @@
 const express = require('express');
-const { list, detail, create, update, remove } = require('../controllers/koleksiController');
+const {
+  list,
+  detail,
+  create,
+  update,
+  remove,
+  addManhwa,
+  removeManhwa,
+} = require('../controllers/koleksiController');
 const { verifyToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -12,5 +20,7 @@ router.get('/:id', detail);
 router.post('/', create);
 router.put('/:id', update);
 router.delete('/:id', remove);
+router.post('/:id/manhwa', addManhwa);
+router.delete('/:id/manhwa/:manhwaId', removeManhwa);
 
 module.exports = router;
