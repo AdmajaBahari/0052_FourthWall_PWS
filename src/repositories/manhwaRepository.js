@@ -19,4 +19,19 @@ async function findById(id) {
   return Manhwa.findByPk(id, { include: SERTAKAN_GENRE });
 }
 
-module.exports = { findAll, findById };
+async function create(data) {
+  const baru = await Manhwa.create(data);
+  return Manhwa.findByPk(baru.id, { include: SERTAKAN_GENRE });
+}
+
+async function update(manhwa, data) {
+  await manhwa.update(data);
+  await manhwa.reload({ include: SERTAKAN_GENRE });
+  return manhwa;
+}
+
+async function remove(manhwa) {
+  return manhwa.destroy();
+}
+
+module.exports = { findAll, findById, create, update, remove };
