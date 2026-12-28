@@ -1,11 +1,11 @@
 CREATE TABLE IF NOT EXISTS users (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    id SERIAL PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
-    email VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
-    streak_saat_ini INT UNSIGNED NOT NULL DEFAULT 0,
-    tanggal_aktif_terakhir DATE NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_users_email (email)
-) ENGINE=InnoDB;
+    role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+    streak_saat_ini INTEGER NOT NULL DEFAULT 0,
+    tanggal_aktif_terakhir DATE NULL
+);
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
