@@ -32,7 +32,7 @@ function buatRefreshToken(user) {
 
 async function register(payload = {}) {
   const nama = teks(payload.nama);
-  const email = teks(payload.email);
+  const email = teks(payload.email).toLowerCase();
   const password = typeof payload.password === 'string' ? payload.password : '';
 
   if (!nama || !email || !password) {
@@ -65,7 +65,7 @@ async function register(payload = {}) {
 }
 
 async function login(payload = {}) {
-  const email = teks(payload.email);
+  const email = teks(payload.email).toLowerCase();
   const password = typeof payload.password === 'string' ? payload.password : '';
 
   if (!email || !password) {
