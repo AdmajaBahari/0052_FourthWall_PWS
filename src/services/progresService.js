@@ -69,6 +69,26 @@ async function catatAktivitas(userId, transaction) {
   await progresRepository.saveUser(user, transaction);
 }
 
+function streakTampil(user) {
+  const { hariIni, kemarin } = hariWib();
+  const terakhir = user.tanggal_aktif_terakhir;
+  return terakhir === hariIni || terakhir === kemarin ? user.streak_saat_ini : 0;
+}
+
+async function ringkasan(userId) {
+  const { reading, completed, catatan, user } = await progresRepository.getRingkasanData(userId);
+  if (!user) {
+    throw httpError(404, 'User tidak ditemukan');
+  }
+
+  return {
+    reading,
+    completed,
+    catatan,
+    streak: streakTampil(user),
+  };
+}
+
 async function list(userId, query = {}) {
   let status;
   if (query.status !== undefined) {
@@ -162,4 +182,4 @@ async function remove(userId, rawId) {
   return { message: 'Progres berhasil dihapus' };
 }
 
-module.exports = { list, detail, create, update, remove };
+module.exports = { list, ringkasan, detail, create, update, remove };

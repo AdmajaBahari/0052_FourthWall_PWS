@@ -1,4 +1,4 @@
-const { Op } = require('sequelize');
+const { Op, QueryTypes } = require('sequelize');
 const sequelize = require('../config/database');
 const { User, Genre, Manhwa, ProgresBaca } = require('../models');
 
@@ -58,6 +58,25 @@ async function saveUser(user, transaction) {
   return user.save({ transaction });
 }
 
+async function getRingkasanData(userId) {
+  const [reading, completed, catatanRows, user] = await Promise.all([
+    ProgresBaca.count({ where: { user_id: userId, status: 'Reading' } }),
+    ProgresBaca.count({ where: { user_id: userId, status: 'Completed' } }),
+    sequelize.query('SELECT COUNT(*) AS jumlah FROM catatan WHERE user_id = :userId', {
+      replacements: { userId },
+      type: QueryTypes.SELECT,
+    }),
+    User.findByPk(userId),
+  ]);
+
+  return {
+    reading,
+    completed,
+    catatan: Number(catatanRows[0].jumlah),
+    user,
+  };
+}
+
 module.exports = {
   findAll,
   findByIdAndUser,
@@ -67,4 +86,5 @@ module.exports = {
   remove,
   findUserForUpdate,
   saveUser,
+  getRingkasanData,
 };

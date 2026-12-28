@@ -9,6 +9,15 @@ async function list(req, res, next) {
   }
 }
 
+async function ringkasan(req, res, next) {
+  try {
+    const data = await progresService.ringkasan(req.user.id);
+    return res.json(data);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function detail(req, res, next) {
   try {
     const progres = await progresService.detail(req.user.id, req.params.id);
@@ -45,4 +54,4 @@ async function remove(req, res, next) {
   }
 }
 
-module.exports = { list, detail, create, update, remove };
+module.exports = { list, ringkasan, detail, create, update, remove };
