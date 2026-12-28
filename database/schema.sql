@@ -79,3 +79,36 @@ CREATE INDEX IF NOT EXISTS idx_catatan_user_id ON catatan (user_id);
 CREATE INDEX IF NOT EXISTS idx_catatan_manhwa_id ON catatan (manhwa_id);
 
 ALTER TABLE catatan ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS koleksi (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    nama VARCHAR(150) NOT NULL,
+    deskripsi TEXT NULL,
+    CONSTRAINT fk_koleksi_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_koleksi_user_id ON koleksi (user_id);
+
+ALTER TABLE koleksi ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS koleksi_manhwa (
+    koleksi_id INTEGER NOT NULL,
+    manhwa_id INTEGER NOT NULL,
+    PRIMARY KEY (koleksi_id, manhwa_id),
+    CONSTRAINT fk_koleksi_manhwa_koleksi
+        FOREIGN KEY (koleksi_id) REFERENCES koleksi (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_koleksi_manhwa_manhwa
+        FOREIGN KEY (manhwa_id) REFERENCES manhwa (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_koleksi_manhwa_manhwa_id ON koleksi_manhwa (manhwa_id);
+
+ALTER TABLE koleksi_manhwa ENABLE ROW LEVEL SECURITY;
