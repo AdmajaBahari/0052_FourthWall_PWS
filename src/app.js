@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const genreRoutes = require('./routes/genreRoutes');
 const manhwaRoutes = require('./routes/manhwaRoutes');
+const progresRoutes = require('./routes/progresRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/genres', genreRoutes);
 app.use('/api/manhwa', manhwaRoutes);
+app.use('/api/progres', progresRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
