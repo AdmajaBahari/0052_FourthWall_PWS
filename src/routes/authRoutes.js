@@ -8,11 +8,12 @@ const {
   updatePassword,
 } = require('../controllers/authController');
 const { verifyToken } = require('../middleware/auth');
+const { authLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
-router.post('/register', register);
-router.post('/login', login);
+router.post('/register', authLimiter, register);
+router.post('/login', authLimiter, login);
 router.post('/refresh', refresh);
 router.get('/profile', verifyToken, profile);
 router.put('/profile', verifyToken, updateProfile);

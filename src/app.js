@@ -7,11 +7,14 @@ const progresRoutes = require('./routes/progresRoutes');
 const catatanRoutes = require('./routes/catatanRoutes');
 const koleksiRoutes = require('./routes/koleksiRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const { apiLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
+app.use('/api', apiLimiter);
 
 app.get('/', (req, res) => {
   res.json({
