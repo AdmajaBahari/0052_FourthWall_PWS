@@ -37,3 +37,45 @@ CREATE TABLE IF NOT EXISTS manhwa (
 CREATE INDEX IF NOT EXISTS idx_manhwa_genre_id ON manhwa (genre_id);
 
 ALTER TABLE manhwa ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS progres_baca (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    manhwa_id INTEGER NOT NULL,
+    chapter_terakhir INTEGER NOT NULL DEFAULT 0,
+    status VARCHAR(20) NOT NULL DEFAULT 'Reading' CHECK (status IN ('Reading', 'Completed', 'On Hold', 'Dropped')),
+    CONSTRAINT uq_progres_user_manhwa UNIQUE (user_id, manhwa_id),
+    CONSTRAINT fk_progres_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_progres_manhwa
+        FOREIGN KEY (manhwa_id) REFERENCES manhwa (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_progres_manhwa_id ON progres_baca (manhwa_id);
+
+ALTER TABLE progres_baca ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS catatan (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    manhwa_id INTEGER NOT NULL,
+    judul VARCHAR(200) NOT NULL,
+    isi TEXT NOT NULL,
+    CONSTRAINT fk_catatan_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_catatan_manhwa
+        FOREIGN KEY (manhwa_id) REFERENCES manhwa (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_catatan_user_id ON catatan (user_id);
+CREATE INDEX IF NOT EXISTS idx_catatan_manhwa_id ON catatan (manhwa_id);
+
+ALTER TABLE catatan ENABLE ROW LEVEL SECURITY;
